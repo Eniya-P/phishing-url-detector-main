@@ -1,0 +1,21 @@
+
+# Machine learning model files
+model.pkl
+vectorizer.pkl
+
+# Database
+database.db
+
+# Python cache
+__pycache__/
+*.pyc
+
+# CatBoost training information
+catboost_info/
+
+# Virtual environment
+.venv/
+venv/
+
+# Environment variables
+.env

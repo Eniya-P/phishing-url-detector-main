@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Phishing URL Detection</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+.container{
+    background:#ffffff10;
+    padding:40px;
+    border-radius:15px;
+    text-align:center;
+    width:480px;
+    backdrop-filter: blur(10px);
+    box-shadow:0px 0px 20px rgba(0,0,0,0.5);
+}
+
+h1{
+    margin-bottom:25px;
+}
+
+input{
+    width:92%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    margin-bottom:20px;
+    font-size:16px;
+}
+
+button{
+    padding:12px 30px;
+    border:none;
+    border-radius:8px;
+    background:#00c6ff;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#0072ff;
+}
+
+.result{
+    margin-top:25px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.safe{
+    color:#00ff9d;
+}
+
+.phishing{
+    color:#ff4d4d;
+}
+
+.confidence{
+    margin-top:10px;
+    font-size:16px;
+}
+
+.warning{
+    color:#ffcc00;
+    margin-top:10px;
+}
+
+.scanned-url{
+    margin-top:15px;
+    font-size:14px;
+    color:#dcdcdc;
+    word-break: break-all;
+}
+
+.history-btn{
+    margin-top:25px;
+}
+
+a{
+    color:#00ffff;
+    text-decoration:none;
+    font-size:15px;
+}
+
+a:hover{
+    text-decoration:underline;
+}
+
+/* Toast Notification Popup */
+.toast-popup {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    color: #333;
+    padding: 15px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 380px;
+    z-index: 1000;
+    font-family: Arial, sans-serif;
+    animation: slideIn 0.5s ease-out forwards;
+    cursor: pointer;
+    text-align: left;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(120%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.toast-popup.safe {
+    border-left: 5px solid #2ecc71;
+}
+
+.toast-popup.unsafe {
+    border-left: 5px solid #e74c3c;
+}
+
+.toast-icon {
+    font-size: 20px;
+    margin-top: 2px;
+}
+
+.toast-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.toast-title {
+    font-weight: bold;
+    font-size: 15px;
+    color: #2c3e50;
+}
+
+.toast-description {
+    font-size: 13px;
+    color: #7f8c8d;
+    line-height: 1.4;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔐 Phishing URL Detector</h1>
+
+<form action="/predict" method="POST">
+
+<input 
+type="text" 
+name="url" 
+placeholder="Enter URL to check"
+required
+>
+
+<br>
+
+<button type="submit">Check URL</button>
+
+</form>
+
+{% if prediction_text %}
+
+<div class="scanned-url">
+Scanned URL: <b>{{ request.form.url }}</b>
+</div>
+
+<div class="result
+{% if 'Safe' in prediction_text %}
+safe
+{% else %}
+phishing
+{% endif %}
+">
+{{ prediction_text }}
+</div>
+
+<div class="confidence">
+Confidence: {{ confidence }} %
+</div>
+
+{% if warning %}
+<div class="warning">
+⚠ {{ warning }}
+</div>
+{% endif %}
+
+{% endif %}
+
+<div class="history-btn">
+<a href="/history">📜 View Scan History</a>
+</div>
+
+</div>
+
+{% if prediction_text %}
+<!-- Toast Notification -->
+<div id="toastNotification" class="toast-popup {% if 'Safe' in prediction_text %}safe{% else %}unsafe{% endif %}" onclick="dismissToast()">
+    <div class="toast-icon">
+        {% if 'Safe' in prediction_text %}
+            ✅
+        {% else %}
+            ❌
+        {% endif %}
+    </div>
+    <div class="toast-content">
+        <div class="toast-title">
+            {% if 'Safe' in prediction_text %}
+                URL is safe to use.
+            {% else %}
+                URL is unsafe to use.
+            {% endif %}
+        </div>
+        <div class="toast-description">
+            {% if 'Safe' in prediction_text %}
+                This website appears safe. You can continue browsing.
+            {% else %}
+                This website appears unsafe. Warning: Phishing detected.
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function dismissToast() {
+        var toast = document.getElementById("toastNotification");
+        if (toast) {
+            toast.style.transform = "translateX(120%)";
+            toast.style.opacity = "0";
+            toast.style.transition = "transform 0.5s ease, opacity 0.5s ease";
+            setTimeout(function() {
+                toast.style.display = "none";
+            }, 500);
+        }
+    }
+    // Auto-dismiss after 8 seconds
+    setTimeout(dismissToast, 8000);
+</script>
+{% endif %}
+
+</body>
+
+</html>
